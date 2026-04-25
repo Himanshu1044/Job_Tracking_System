@@ -16,7 +16,7 @@ app.use(bodyParser.urlencoded({ extended: true }));
 app.use(methodOverride("_method"));
 
 app.set('view engine', 'ejs');
-app.set('views', __dirname + '/../frontend/views');
+app.set('views', __dirname + '/../Frontend/views');
 
 
 app.get('/', getJobs);
