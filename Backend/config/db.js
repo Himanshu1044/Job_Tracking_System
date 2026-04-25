@@ -8,7 +8,10 @@ const db = new pg.Client({
     user: process.env.DB_USER,
     database: process.env.DB_DATABASE,
     password: process.env.DB_PASSWORD,
-    port: process.env.DB_port
+    port: process.env.DB_port,
+    ssl: {
+        rejectUnauthorized: false
+    }
 })
 
 db.connect()
