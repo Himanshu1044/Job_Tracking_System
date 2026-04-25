@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Job Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100">
+    <% if (message) { %>
+        <div id="toast" class="fixed top-5 right-5 bg-green-500 text-white px-4 py-2 rounded shadow">
+            <%= message %>
+        </div>
+
+        <script>
+            setTimeout(() => {
+                const el = document.getElementById("toast");
+                if (el) el.style.display = "none";
+            }, 2000);
+        </script>
+        <% } %>
+
+            <div class="max-w-5xl mx-auto p-6">
+
+                <h1 class="text-3xl font-bold text-center mb-6">Job Tracker</h1>
+
+                <!-- FILTER -->
+                <form method="GET" action="/" class="mb-6 flex gap-3">
+                    <select name="status" class="border p-2 rounded">
+                        <option value="">All Status</option>
+                        <option value="applied">Applied</option>
+                        <option value="interview">Interview</option>
+                        <option value="rejected">Rejected</option>
+                        <option value="offer">Offer</option>
+                    </select>
+
+                    <input type="text" name="company" placeholder="Search company" class="border p-2 rounded flex-1" />
+
+                    <button class="bg-gray-800 text-white px-4 rounded">
+                        Filter
+                    </button>
+                </form>
+
+                <!-- ADD JOB -->
+                <div class="bg-white p-5 rounded-xl shadow mb-6">
+                    <form action="/jobs" method="POST" class="grid gap-3">
+
+                        <input name="company" placeholder="Company" required class="border p-2 rounded" />
+                        <input name="role" placeholder="Role" required class="border p-2 rounded" />
+
+                        <select name="status" class="border p-2 rounded">
+                            <option value="applied">Applied</option>
+                            <option value="interview">Interview</option>
+                            <option value="rejected">Rejected</option>
+                            <option value="offer">Offer</option>
+                        </select>
+
+                        <input type="date" name="applyDate" required class="border p-2 rounded" />
+
+                        <input name="jobLink" placeholder="Job Link" class="border p-2 rounded" />
+
+                        <textarea name="notes" placeholder="Notes" class="border p-2 rounded"></textarea>
+
+                        <button class="bg-blue-500 text-white p-2 rounded hover:bg-blue-600">
+                            Add Job
+                        </button>
+
+                    </form>
+                </div>
+
+                <!-- JOB LIST -->
+                <div class="space-y-4">
+
+                    <% if (!jobs || jobs.length===0) { %>
+                        <p class="text-center text-gray-500">No jobs found</p>
+                        <% } %>
+
+                            <% jobs.forEach(job=> { %>
+
+                                <div class="bg-white p-4 rounded-xl shadow flex justify-between items-center">
+
+                                    <!-- LEFT -->
+                                    <div>
+                                        <h2 class="font-semibold text-lg">
+                                            <%= job.company %>
+                                        </h2>
+                                        <p class="text-gray-500 text-sm">
+                                            <%= job.role %>
+                                        </p>
+
+                                        <p class="text-xs text-gray-400">
+                                            Applied: <%= job.applied_date ? job.applied_date.toISOString().split("T")[0]
+                                                : "" %>
+                                        </p>
+
+                                        <% if (job.job_link) { %>
+                                            <a href="<%= job.job_link %>" target="_blank"
+                                                class="text-blue-500 text-xs underline">
+                                                View Job
+                                            </a>
+                                            <% } %>
+
+                                                <% if (job.notes) { %>
+                                                    <p class="text-xs text-gray-600 mt-1">
+                                                        <%= job.notes %>
+                                                    </p>
+                                                    <% } %>
+
+
+                                                        <% let color="bg-gray-200" ; if (job.status==="applied" )
+                                                            color="bg-yellow-200" ; if (job.status==="interview" )
+                                                            color="bg-blue-200" ; if (job.status==="offer" )
+                                                            color="bg-green-200" ; if (job.status==="rejected" )
+                                                            color="bg-red-200" ; %>
+
+                                                            <span class="<%= color %> px-2 py-1 rounded text-xs">
+                                                                <%= job.status %>
+                                                            </span>
+                                    </div>
+
+                                    <!-- RIGHT -->
+                                    <div class="flex flex-col gap-2 items-end">
+
+                                        <!-- UPDATE STATUS -->
+                                        <form action="/jobs/<%= job.id %>?_method=PUT" method="POST" class="flex gap-2">
+                                            <select name="status" class="border p-1 rounded text-sm">
+                                                <option value="applied">Applied</option>
+                                                <option value="interview">Interview</option>
+                                                <option value="rejected">Rejected</option>
+                                                <option value="offer">Offer</option>
+                                            </select>
+                                            <button class="text-blue-500 text-sm">Update</button>
+                                        </form>
+
+                                        <!-- DELETE -->
+                                        <form action="/jobs/<%= job.id %>?_method=DELETE" method="POST"
+                                            onsubmit="return confirm('Delete this job?')">
+                                            <button class="text-red-500 text-sm">Delete</button>
+                                        </form>
+                                    </div>
+
+                                </div>
+
+                                <% }) %>
+
+                </div>
+
+            </div>
+
+</body>
+
+</html>
